@@ -1,0 +1,133 @@
+{
+	"info": {
+		"_postman_id": "dd9aa584-02ce-4955-8b32-9ab81c3ec7f3",
+		"name": "Go REST API",
+		"description": "- Scenario 1: create a new employee and verify id returned is in numerical format\n    \n- Scenario 2: verify status for first entry is only either \"active\" or \"inactive\"",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "32483758"
+	},
+	"item": [
+		{
+			"name": "Scenario 1 - Create User",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.variables.set('name', `New User {{$guid}}`);",
+							"pm.variables.set('gender', 'male');",
+							"pm.variables.set('email', `new_user_{{$guid}}@example.com`);",
+							"pm.variables.set('status', 'active');"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Response Status is 201 Created', () => pm.response.to.have.status(201));",
+							"",
+							"const json = pm.response.json();",
+							"",
+							"pm.test('Response has id field', () => pm.expect(json).to.have.property('id'));",
+							"pm.test('Id is a number', () => pm.expect(json.id).to.be.a('number'));",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{token}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"{{name}}\",\n  \"gender\": \"{{gender}}\",\n  \"email\": \"{{email}}\",\n  \"status\": \"{{status}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Scenario 2 - First User Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Response Status is 200 OK', () => {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('First user status is active or inactive', () => {",
+							"    const responseJson = pm.response.json();",
+							"    const firstUser = responseJson[0];",
+							"    const userStatus = firstUser.status;",
+							"    ",
+							"    pm.expect(userStatus, 'user status should be a string').to.be.a('string');",
+							"    pm.expect(userStatus, 'user status should be active or inactive').to.be.oneOf(['active', 'inactive']);",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/users?per_page=1&page=1",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"users"
+					],
+					"query": [
+						{
+							"key": "per_page",
+							"value": "1"
+						},
+						{
+							"key": "page",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
